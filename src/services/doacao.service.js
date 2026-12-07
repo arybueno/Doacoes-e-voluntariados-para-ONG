@@ -18,20 +18,7 @@ function paraFormatoDaApi(documento) {
     };
 }
 
-export async function listar() {
-    const documentos = await model.buscarTodas();
-    return documentos.map(paraFormatoDaApi);
-}
-
-export async function buscarPorId(id) {
-    const documento = await model.buscarPorId(id);
-    if (!documento) {
-        return null;
-    }
-    return paraFormatoDaApi(documento);
-}
-
-export async function cadastrarDoacao(valor, campanhaId, doadorId, data) {
+async function validar(valor, campanhaId, doadorId, data) {
     if (!valor || !campanhaId || !doadorId || !data) {
         throw new ErroDeValidacao("Todos os campos (valor, campanhaId, doadorId, data) são obrigatórios.");
     }
@@ -48,14 +35,40 @@ export async function cadastrarDoacao(valor, campanhaId, doadorId, data) {
     if (campanha.status === 'FECHADA') {
         throw new ErroDeValidacao("Campanha fechada.");
     }
+}
 
-    const novaDoacao = {
-        valor,
-        campanhaId,
-        doadorId,
-        data
-    };
+export async function listar() {
+    const documentos = await model.buscarTodas();
+    return documentos.map(paraFormatoDaApi);
+}
+
+export async function buscarPorId(id) {
+    const documento = await model.buscarPorId(id);
+    if (!documento) {
+        return null;
+    }
+    return paraFormatoDaApi(documento);
+}
+
+export async function cadastrarDoacao(valor, campanhaId, doadorId, data) {
+    await validar(valor, campanhaId, doadorId, data);
+
+    const novaDoacao = { valor, campanhaId, doadorId, data };
 
     const insertedId = await model.inserir(novaDoacao);
     return paraFormatoDaApi({ _id: insertedId, ...novaDoacao });
+}
+
+export async function atualizarDoacao(id, valor, campanhaId, doadorId, data) {
+    await validar(valor, campanhaId, doadorId, data);
+
+    const encontrou = await model.atualizar(id, { valor, campanhaId, doadorId, data });
+    if (!encontrou) {
+        return null;
+    }
+    return buscarPorId(id);
+}
+
+export async function removerDoacao(id) {
+    return model.remover(id);
 }

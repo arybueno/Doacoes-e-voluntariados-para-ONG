@@ -44,3 +44,19 @@ export async function cadastrarVoluntario(nome, email, telefone) {
     const insertedId = await model.inserir(novoVoluntario);
     return paraFormatoDaApi({ _id: insertedId, ...novoVoluntario });
 }
+
+export async function atualizarVoluntario(id, nome, email, telefone) {
+    if (!nome || !email || !telefone) {
+        throw new ErroDeValidacao("Todos os campos são obrigatórios.");
+    }
+
+    const encontrou = await model.atualizar(id, { nome, email, telefone });
+    if (!encontrou) {
+        return null;
+    }
+    return buscarPorId(id);
+}
+
+export async function removerVoluntario(id) {
+    return model.remover(id);
+}

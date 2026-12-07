@@ -35,6 +35,7 @@ export async function criar(req, res) {
     console.error(error);
     res.status(500).json({ error: 'Erro interno ao criar a ação.' });
   }
+}
 
   export async function atualizar(req, res) {
   try {
@@ -53,6 +54,7 @@ export async function criar(req, res) {
   }
 }
 
+
 export async function remover(req, res) {
   try {
     const removida = await service.removerAcao(req.params.id);
@@ -66,4 +68,3 @@ export async function remover(req, res) {
   }
 }
 
-}

@@ -49,3 +49,30 @@ export async function cadastrarCampanha(titulo, descricao, meta, status) {
     const insertedId = await model.inserir(novaCampanha);
     return paraFormatoDaApi({ _id: insertedId, ...novaCampanha });
 }
+
+export async function atualizarCampanha(id, titulo, descricao, meta, status) {
+    if (!titulo || !descricao || !meta || !status) {
+        throw new ErroDeValidacao("Todos os campos (titulo, descricao, meta, status) são obrigatórios.");
+    }
+
+    if (typeof meta !== 'number' || meta <= 0) {
+        throw new ErroDeValidacao("A meta deve ser um número maior que zero.");
+    }
+
+    const campos = {
+        titulo,
+        descricao,
+        meta,
+        status
+    };
+
+    const encontrou = await model.atualizar(id, campos);
+    if (!encontrou) {
+        return null;
+    }
+    return buscarPorId(id);
+}
+
+export async function removerCampanha(id) {
+    return model.remover(id);
+}
