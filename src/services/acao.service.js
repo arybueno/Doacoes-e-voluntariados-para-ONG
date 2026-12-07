@@ -49,3 +49,30 @@ export async function cadastrarAcao(nome, descricao, data, voluntarios = []) {
     const insertedId = await model.inserir(novaAcao);
     return paraFormatoDaApi({ _id: insertedId, ...novaAcao });
 }
+
+export async function atualizarAcao(id, nome, descricao, data, voluntarios = []) {
+    if (!nome || !descricao || !data) {
+        throw new ErroDeValidacao("Os campos nome, descricao e data são obrigatórios.");
+    }
+
+    if (!Array.isArray(voluntarios)) {
+        throw new ErroDeValidacao("O campo voluntarios deve ser uma lista.");
+    }
+
+    const campos = {
+        nome,
+        descricao,
+        data,
+        voluntarios
+    };
+
+    const encontrou = await model.atualizar(id, campos);
+    if (!encontrou) {
+        return null;
+    }
+    return buscarPorId(id);
+}
+
+export async function removerAcao(id) {
+    return model.remover(id);
+}
